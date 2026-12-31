@@ -6,6 +6,39 @@ changes** summary (what also appears in the GitHub Release body) and a
 added at the top. `scripts/extract-release-notes.sh` prints just one release's
 section for the GitHub Release body.
 
+## v0.5.1 — Replace the unmaintained chrono crate and refresh dependencies
+
+### User-facing changes
+
+- No change in behaviour: the timesheet file format, timestamps, durations
+  and day headings are written and read exactly as before.
+- Security/maintenance: the date/time library `chrono` (flagged unmaintained,
+  RUSTSEC-2026-0543) was replaced by `jiff`, and all dependencies were
+  updated. This clears the advisories `cargo deny` reported against the old
+  lockfile: `bytes` (RUSTSEC-2026-0007), `url` (RUSTSEC-2026-0592),
+  `serde_json` (RUSTSEC-2026-0649/0650/0659), `tokio` (RUSTSEC-2025-0023,
+  RUSTSEC-2026-0386), the unmaintained `pin-utils` (RUSTSEC-2026-0441) and
+  the yanked `field-offset` and `pin-project-lite`. Most of these were pulled
+  in through `reqwest`, which is not yet used.
+
+### Details
+
+- `Cargo.toml`: `chrono` replaced by `jiff = "1"`; `cargo update` run.
+- `src/lib.rs`, `src/main.rs`: `NaiveDateTime`/`NaiveTime` became
+  `jiff::civil::DateTime`/`Time`; `parse_from_str` became `strptime`,
+  `format` became `strftime`, `signed_duration_since(..).num_minutes()`
+  became `duration_since(..).as_mins()`, and `Local::now().naive_local()`
+  became `ZonedDateTime::now().datetime()`. Public function names and the
+  `%d/%m/%Y %H:%M` / `%e %B` / `%H:%M` formats are unchanged; only the
+  date-time type in signatures differs. The text of the `Err` returned for
+  an unparsable last timestamp is now jiff's wording, not chrono's.
+- `tests/datetime_compat.rs` (new): characterisation tests recorded against
+  chrono first (unpadded fields, leading space, 2-digit/5-digit years,
+  trailing junk, CRLF, leap days, month/year rollover, every month heading),
+  then re-run unchanged against jiff, which matched on every case. The
+  existing tests were moved onto a shared `common::dt` helper and otherwise
+  unchanged; they all pass.
+
 ## v0.5.0 — Aligned table columns and asynchronous file I/O
 
 ### User-facing changes

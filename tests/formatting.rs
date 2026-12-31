@@ -1,15 +1,9 @@
 //! Integration tests for Markdown day/entry generation.
 
-use chrono::NaiveDate;
 use md_timesheet::{new_day, new_entry, RecordsFormat, RECORD_FORMAT};
 
-/// Builds a `NaiveDateTime` for the given calendar fields.
-fn dt(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> chrono::NaiveDateTime {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .unwrap()
-        .and_hms_opt(hour, minute, 0)
-        .unwrap()
-}
+mod common;
+use common::dt;
 
 /// A fully-featured day header lists every enabled column.
 #[test]

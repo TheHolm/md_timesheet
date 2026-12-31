@@ -2,22 +2,13 @@
 //! and formatting helpers, reading the last timestamp, the amend start point
 //! and the button label.
 
-use chrono::{NaiveDate, NaiveDateTime};
 use md_timesheet::{
     amend_last_entry, apply_worked, button_label, format_hhmm, last_entry_start, last_timestamp,
     pending_duration, round_up_minutes, RecordsFormat, MAX_PENDING_MINUTES, RECORD_FORMAT,
 };
 
 mod common;
-use common::assert_row_eq;
-
-/// Builds a `NaiveDateTime` for the given calendar fields.
-fn dt(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> NaiveDateTime {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .unwrap()
-        .and_hms_opt(hour, minute, 0)
-        .unwrap()
-}
+use common::{assert_row_eq, dt};
 
 /// A day with one entry (09:00-09:30) and a trailing timestamp of 09:30.
 fn one_entry_day() -> Vec<String> {

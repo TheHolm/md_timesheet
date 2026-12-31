@@ -29,7 +29,8 @@ binary are all named `md_timesheet`. Version: declared as `version` in
 - Rust 2021 edition
 - `gtk4` (feature `v4_8`) - GUI toolkit
 - `adw` / libadwaita (feature `v1_2`) - GNOME application shell
-- `chrono` - date/time handling and duration maths
+- `jiff` - date/time handling and duration maths (replaced the unmaintained
+  `chrono`, RUSTSEC-2026-0543; `jiff::civil::DateTime` is the timestamp type)
 - `clap` - command line argument parsing (the `-c`/`--config` option)
 - `reqwest` - reserved for the planned Joplin REST API support (currently
   unused); built with `default-features = false` so it pulls in no TLS stack
@@ -75,10 +76,15 @@ on a real FreeBSD system).
   so that table's columns share a common width; no other day's table is ever
   touched.
 - `tests/` - integration tests split by topic:
-  - `common/mod.rs` - shared helper (`cells`, `assert_row_eq`,
-    `assert_lines_eq`) for comparing Markdown table rows cell-by-cell so
-    column padding doesn't break assertions written before padding existed;
-    included via `mod common;` in `actions.rs`, `amend.rs` and `elapsed.rs`
+  - `common/mod.rs` - shared helpers: `cells`, `assert_row_eq`,
+    `assert_lines_eq` for comparing Markdown table rows cell-by-cell so
+    column padding doesn't break assertions written before padding existed,
+    and `dt`, the one place tests build a date-time (so a date/time crate swap
+    only touches it); included via `mod common;` in every integration test
+    file that needs it
+  - `datetime_compat.rs` - characterisation tests pinning which timestamp /
+    start-time strings are accepted and how headings/timestamps are written
+    (recorded against `chrono`, then used to validate the move to `jiff`)
   - `formatting.rs` - `new_day`/`new_entry` column selection and duration
     rounding (these build raw, unpadded rows directly, so padding doesn't
     apply here)
