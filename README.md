@@ -102,10 +102,31 @@ if last timestamp was yesterday, add "worked for" to last day and start new day.
 # Target platforms
 
 Generic Linux desktops with GTK4 and libadwaita are the supported target.
-Tagged releases also ship Debian/Ubuntu `.deb` packages and a FreeBSD `.pkg`,
-but FreeBSD is **best effort**: the binary is cross-compiled and packaged
-against FreeBSD 15 packages, but it is not run or validated on a real FreeBSD
-system, and that pipeline step is allowed to fail without blocking a release.
+Tagged releases also ship Debian/Ubuntu `.deb` packages and a FreeBSD `.pkg`.
+FreeBSD is **best effort**: the binary is cross-compiled and packaged against
+FreeBSD 15 packages, and that pipeline step is allowed to fail without
+blocking a release. The v0.5.1 package was installed and run by hand on
+FreeBSD 15.2 (under a virtual display), but releases are not tested on
+FreeBSD automatically.
+
+# Installing a release package
+
+Download the package from the GitHub Releases page, then:
+
+```
+# Debian / Ubuntu (apt installs GTK4 and libadwaita as dependencies)
+sudo apt install ./md-timesheet_<version>-1.<trixie|ubuntu2604>_amd64.deb
+
+# FreeBSD (pkg installs gtk4 and libadwaita as dependencies)
+doas pkg install ./md_timesheet-<version>-freebsd-amd64.pkg
+```
+
+On FreeBSD use `pkg install`, not `pkg add`: the package records `gtk4` and
+`libadwaita` as dependencies, but `pkg add` refuses to install it
+("Missing dependency 'gtk4'") unless they are already installed, while
+`pkg install` fetches them from the configured repository. The path must
+contain a `/` (`./file.pkg` or an absolute path). A desktop with a display
+server and fonts is assumed; neither is pulled in.
 
 # Compiling
 

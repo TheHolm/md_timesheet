@@ -43,8 +43,11 @@ binary are all named `md_timesheet`. Version: declared as `version` in
 Generic Linux desktops with GTK4 and libadwaita. The `docker/` folder holds a
 Dockerfile that provides a reproducible GTK4/libadwaita build environment.
 Tagged releases also build Debian/Ubuntu `.deb` packages and a FreeBSD `.pkg`;
-FreeBSD is best effort (cross-compiled and packaged, but never run or validated
-on a real FreeBSD system).
+FreeBSD is best effort (cross-compiled and packaged; v0.5.1 was installed and
+run by hand on FreeBSD 15.2, but releases are not tested on FreeBSD
+automatically). Install it with `pkg install ./file.pkg`, not `pkg add`: the
+manifest records `gtk4` and `libadwaita` as dependencies, which only
+`pkg install` fetches.
 
 ## Layout
 
