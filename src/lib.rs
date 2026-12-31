@@ -10,8 +10,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 
-use chrono::prelude::*;
-use chrono::Duration;
+use jiff::civil::{DateTime, Time};
 
 /// The timestamp format written on the final line of the document and used
 /// to parse when the previous action happened.
@@ -448,9 +447,9 @@ pub fn write_document(dest: &Destination, lines: Vec<String>) -> Result<(), Stri
 
 /// Builds the lines that start a new day: the heading, a blank line and the
 /// table header (with only the columns enabled in `format`).
-pub fn new_day(date: &NaiveDateTime, format: &RecordsFormat) -> Vec<String> {
+pub fn new_day(date: &DateTime, format: &RecordsFormat) -> Vec<String> {
     let mut day_header: Vec<String> = Vec::new();
-    day_header.push(format!("{}{}", "#  ", date.format("%e %B")));
+    day_header.push(format!("{}{}", "#  ", date.strftime("%e %B")));
     day_header.push("".to_string());
 
     let mut columns: Vec<String> = Vec::new();
@@ -504,9 +503,9 @@ pub const MAX_PENDING_MINUTES: i64 = 24 * 60;
 /// Uses the same rule as [`apply_start`]/[`apply_worked`]: only the very last
 /// line is inspected. Returns `None` for an empty document or an unparsable
 /// final line.
-pub fn last_timestamp(lines: &[String]) -> Option<NaiveDateTime> {
+pub fn last_timestamp(lines: &[String]) -> Option<DateTime> {
     let last_line = lines.last()?;
-    NaiveDateTime::parse_from_str(last_line, TIMESTAMP_FORMAT).ok()
+    DateTime::strptime(TIMESTAMP_FORMAT, last_line).ok()
 }
 
 /// Computes the rounded duration that would be recorded for a task running
@@ -516,15 +515,15 @@ pub fn last_timestamp(lines: &[String]) -> Option<NaiveDateTime> {
 /// future (clock skew), or when more than [`MAX_PENDING_MINUTES`] have passed;
 /// a gap of exactly 24 hours is still reported.
 pub fn pending_duration(
-    since: Option<NaiveDateTime>,
-    now: NaiveDateTime,
+    since: Option<DateTime>,
+    now: DateTime,
     format: &RecordsFormat,
 ) -> Option<String> {
     let since = since?;
     if since > now {
         return None;
     }
-    let minutes = now.signed_duration_since(since).num_minutes();
+    let minutes = now.duration_since(since).as_mins();
     if minutes > MAX_PENDING_MINUTES {
         return None;
     }
@@ -547,25 +546,25 @@ pub fn button_label(pending: Option<&str>) -> String {
 /// `format.duration_rounding` minutes and printed as `HH:MM`.
 pub fn new_entry(
     description: String,
-    start_date: &NaiveDateTime,
-    end_date: &NaiveDateTime,
+    start_date: &DateTime,
+    end_date: &DateTime,
     format: &RecordsFormat,
 ) -> Vec<String> {
     let time_format = "%H:%M";
     let mut day_header: Vec<String> = Vec::new();
 
     let duration: i64 = round_up_minutes(
-        end_date.signed_duration_since(*start_date).num_minutes(),
+        end_date.duration_since(*start_date).as_mins(),
         format.duration_rounding,
     );
 
     let mut columns: Vec<String> = Vec::new();
     columns.push(description);
     if format.start_time {
-        columns.push(start_date.format(time_format).to_string());
+        columns.push(start_date.strftime(time_format).to_string());
     }
     if format.end_time {
-        columns.push(end_date.format(time_format).to_string());
+        columns.push(end_date.strftime(time_format).to_string());
     }
     if format.duration {
         columns.push(format_hhmm(duration));
@@ -586,23 +585,23 @@ pub fn new_entry(
 /// `lines` unchanged in that case.
 pub fn apply_start(
     lines: &mut Vec<String>,
-    current_datetime: NaiveDateTime,
+    current_datetime: DateTime,
     format: &RecordsFormat,
 ) -> Result<(), String> {
     if lines.is_empty() {
         lines.append(&mut new_day(&current_datetime, format));
-        lines.push(current_datetime.format(TIMESTAMP_FORMAT).to_string());
+        lines.push(current_datetime.strftime(TIMESTAMP_FORMAT).to_string());
     } else if let Some(last_line) = lines.last() {
-        match NaiveDateTime::parse_from_str(last_line, TIMESTAMP_FORMAT) {
+        match DateTime::strptime(TIMESTAMP_FORMAT, last_line) {
             Ok(previous_datetime) => {
                 if previous_datetime.date() == current_datetime.date() {
                     lines.pop();
-                    lines.push(current_datetime.format(TIMESTAMP_FORMAT).to_string());
+                    lines.push(current_datetime.strftime(TIMESTAMP_FORMAT).to_string());
                 } else {
                     lines.pop();
                     lines.push("".to_string());
                     lines.append(&mut new_day(&current_datetime, format));
-                    lines.push(current_datetime.format(TIMESTAMP_FORMAT).to_string());
+                    lines.push(current_datetime.strftime(TIMESTAMP_FORMAT).to_string());
                 }
             }
             Err(e) => return Err(e.to_string()),
@@ -626,7 +625,7 @@ pub fn apply_start(
 pub fn apply_worked(
     lines: &mut Vec<String>,
     description: String,
-    current_datetime: NaiveDateTime,
+    current_datetime: DateTime,
     format: &RecordsFormat,
 ) -> Result<(), String> {
     if lines.is_empty() {
@@ -638,9 +637,9 @@ pub fn apply_worked(
             format,
         ));
         pad_last_table(lines);
-        lines.push(current_datetime.format(TIMESTAMP_FORMAT).to_string());
+        lines.push(current_datetime.strftime(TIMESTAMP_FORMAT).to_string());
     } else if let Some(last_line) = lines.last() {
-        match NaiveDateTime::parse_from_str(last_line, TIMESTAMP_FORMAT) {
+        match DateTime::strptime(TIMESTAMP_FORMAT, last_line) {
             Ok(previous_datetime) => {
                 if previous_datetime.date() == current_datetime.date() {
                     lines.pop();
@@ -651,7 +650,7 @@ pub fn apply_worked(
                         format,
                     ));
                     pad_last_table(lines);
-                    lines.push(current_datetime.format(TIMESTAMP_FORMAT).to_string());
+                    lines.push(current_datetime.strftime(TIMESTAMP_FORMAT).to_string());
                 } else {
                     lines.pop();
                     lines.append(&mut new_entry(
@@ -663,7 +662,7 @@ pub fn apply_worked(
                     pad_last_table(lines);
                     lines.push("".to_string());
                     lines.append(&mut new_day(&current_datetime, format));
-                    lines.push(current_datetime.format(TIMESTAMP_FORMAT).to_string());
+                    lines.push(current_datetime.strftime(TIMESTAMP_FORMAT).to_string());
                 }
             }
             Err(e) => return Err(e.to_string()),
@@ -718,9 +717,9 @@ fn first_cell(line: &str) -> Option<&str> {
 }
 
 /// Extracts the start time from an entry row that has a "Start Time" column.
-fn entry_start_time(line: &str) -> Option<NaiveTime> {
+fn entry_start_time(line: &str) -> Option<Time> {
     let cells = table_cells(line)?;
-    NaiveTime::parse_from_str(cells.get(1)?, "%H:%M").ok()
+    Time::strptime("%H:%M", cells.get(1)?).ok()
 }
 
 /// Re-pads every cell in `rows` so each column has a common width.
@@ -811,9 +810,9 @@ pub fn last_entry_description(lines: &[String]) -> Option<String> {
 /// not a valid timestamp - exactly the cases in which amending would fail.
 pub fn last_entry_start(
     lines: &[String],
-    current_datetime: NaiveDateTime,
+    current_datetime: DateTime,
     format: &RecordsFormat,
-) -> Result<NaiveDateTime, String> {
+) -> Result<DateTime, String> {
     if !format.start_time {
         return Err("Cannot amend without a Start Time column.".to_string());
     }
@@ -827,9 +826,9 @@ pub fn last_entry_start(
         return Err("The last line is not a valid timestamp.".to_string());
     }
 
-    let mut start_datetime = current_datetime.date().and_time(start_time);
+    let mut start_datetime = current_datetime.date().to_datetime(start_time);
     if start_datetime > current_datetime {
-        start_datetime -= Duration::days(1);
+        start_datetime = start_datetime.yesterday().map_err(|e| e.to_string())?;
     }
     Ok(start_datetime)
 }
@@ -849,7 +848,7 @@ pub fn last_entry_start(
 pub fn amend_last_entry(
     lines: &mut [String],
     description: String,
-    current_datetime: NaiveDateTime,
+    current_datetime: DateTime,
     format: &RecordsFormat,
 ) -> Result<(), String> {
     let start_datetime = last_entry_start(lines, current_datetime, format)?;
@@ -864,7 +863,7 @@ pub fn amend_last_entry(
     pad_table_rows(&mut lines[start..end]);
 
     let last_index = lines.len() - 1;
-    lines[last_index] = current_datetime.format(TIMESTAMP_FORMAT).to_string();
+    lines[last_index] = current_datetime.strftime(TIMESTAMP_FORMAT).to_string();
 
     Ok(())
 }

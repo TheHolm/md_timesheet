@@ -49,7 +49,8 @@ use gtk::{
 };
 use gtk4 as gtk;
 
-use chrono::prelude::*;
+use jiff::civil::DateTime;
+use jiff::ZonedDateTime;
 
 use md_timesheet::{
     amend_last_entry, apply_start, apply_worked, button_label, collapse_tilde, cwd_config_path,
@@ -259,7 +260,7 @@ fn click_start() {
     spawn_detached(|| {
         let config = config();
         let mut lines = read_lines();
-        let current_datetime = Local::now().naive_local();
+        let current_datetime = ZonedDateTime::now().datetime();
         if let Err(e) = apply_start(&mut lines, current_datetime, &config.format) {
             println!("Failed to parse date: {}", e);
         }
@@ -274,7 +275,7 @@ fn record_worked(description: String) {
     spawn_detached(move || {
         let config = config();
         let mut lines = read_lines();
-        let current_datetime = Local::now().naive_local();
+        let current_datetime = ZonedDateTime::now().datetime();
         if let Err(e) = apply_worked(&mut lines, description, current_datetime, &config.format) {
             eprintln!("Failed to parse date: {}", e);
             process::exit(1);
@@ -290,7 +291,7 @@ fn record_amend(description: String) {
     spawn_detached(move || {
         let config = config();
         let mut lines = read_lines();
-        let current_datetime = Local::now().naive_local();
+        let current_datetime = ZonedDateTime::now().datetime();
         if let Err(e) = amend_last_entry(&mut lines, description, current_datetime, &config.format)
         {
             eprintln!("Could not amend entry: {}", e);
@@ -319,9 +320,9 @@ struct Preview {
     /// The "Worked for" button whose label is kept up to date.
     button: Button,
     /// The timestamp on the document's last line, read when the window is shown.
-    last: Rc<Cell<Option<NaiveDateTime>>>,
+    last: Rc<Cell<Option<DateTime>>>,
     /// When the last entry started, set on entering amend mode.
-    amend_start: Rc<Cell<Option<NaiveDateTime>>>,
+    amend_start: Rc<Cell<Option<DateTime>>>,
     /// Whether the entry field is in amend mode.
     amending: Rc<Cell<bool>>,
 }
@@ -370,8 +371,9 @@ impl Preview {
         } else {
             self.last.get()
         };
-        let pending = try_config()
-            .and_then(|config| pending_duration(since, Local::now().naive_local(), &config.format));
+        let pending = try_config().and_then(|config| {
+            pending_duration(since, ZonedDateTime::now().datetime(), &config.format)
+        });
         self.button.set_label(&button_label(pending.as_deref()));
     }
 }
@@ -419,7 +421,7 @@ fn begin_amend(entry: &gtk::Entry, status: &Label, preview: &Preview) {
                 if let Some(description) = last_entry_description(&lines) {
                     entry.set_text(&description);
                     entry.set_position(-1);
-                    let now = Local::now().naive_local();
+                    let now = ZonedDateTime::now().datetime();
                     preview
                         .amend_start
                         .set(last_entry_start(&lines, now, &config.format).ok());

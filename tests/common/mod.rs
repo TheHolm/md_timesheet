@@ -56,3 +56,11 @@ pub fn assert_lines_eq(actual: &[String], expected: &[String]) {
         assert_row_eq(a, e);
     }
 }
+
+/// Builds a date-time (seconds zero) from calendar fields. This is the one
+/// place tests construct the library's date-time type, so swapping the
+/// date/time crate only touches this helper.
+#[allow(dead_code)]
+pub fn dt(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> jiff::civil::DateTime {
+    jiff::civil::date(year as i16, month as i8, day as i8).at(hour as i8, minute as i8, 0, 0)
+}

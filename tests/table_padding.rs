@@ -3,16 +3,10 @@
 //! amended in. Unlike the other integration tests, these compare the exact
 //! padded text, since padding itself is what's under test here.
 
-use chrono::NaiveDate;
 use md_timesheet::{amend_last_entry, apply_worked, RECORD_FORMAT};
 
-/// Builds a `NaiveDateTime` for the given calendar fields.
-fn dt(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> chrono::NaiveDateTime {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .unwrap()
-        .and_hms_opt(hour, minute, 0)
-        .unwrap()
-}
+mod common;
+use common::dt;
 
 /// A pre-existing day header for 2 January.
 fn january_second() -> Vec<String> {

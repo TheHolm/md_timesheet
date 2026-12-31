@@ -1,18 +1,9 @@
 //! Integration tests for finding and amending the last timesheet entry.
 
-use chrono::NaiveDate;
 use md_timesheet::{amend_last_entry, last_entry_description, RecordsFormat, RECORD_FORMAT};
 
 mod common;
-use common::assert_row_eq;
-
-/// Builds a `NaiveDateTime` for the given calendar fields.
-fn dt(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> chrono::NaiveDateTime {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .unwrap()
-        .and_hms_opt(hour, minute, 0)
-        .unwrap()
-}
+use common::{assert_row_eq, dt};
 
 /// A pre-existing day header for 1 January.
 fn january_first() -> Vec<String> {
