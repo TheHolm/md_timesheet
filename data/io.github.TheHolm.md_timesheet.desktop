@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=MD Timesheet
+GenericName=Timesheet
+Comment=Keep your hours in a Markdown timesheet
+Exec=md_timesheet
+Icon=io.github.TheHolm.md_timesheet
+Terminal=false
+StartupNotify=true
+Categories=Office;ProjectManagement;GTK;
+Keywords=timesheet;time tracking;hours;markdown;

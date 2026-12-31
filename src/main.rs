@@ -57,11 +57,8 @@ use md_timesheet::{
     default_config_contents, last_entry_description, last_entry_start, last_timestamp,
     load_config_from, locate_config, peek_document, pending_duration, read_document,
     serialize_config, write_config, write_document, write_pointer, xdg_config_dir, Config,
-    Destination, RecordsFormat,
+    Destination, RecordsFormat, APP_ID,
 };
-
-/// The application ID used for D-Bus registration and desktop integration.
-const APP_ID: &str = "io.github.TheHolm.md_timesheet";
 
 /// The main window title.
 const WINDOW_TITLE: &str = "MD Timesheet";
@@ -692,6 +689,10 @@ fn main() {
     let cli = Cli::parse();
 
     let app = Application::builder().application_id(APP_ID).build();
+
+    // Every window uses the installed application icon (the one the .desktop
+    // file names), also on window managers that do not match by .desktop file.
+    app.connect_startup(|_| gtk::Window::set_default_icon_name(APP_ID));
 
     app.connect_activate(move |app| {
         let window = build_main_window(app);

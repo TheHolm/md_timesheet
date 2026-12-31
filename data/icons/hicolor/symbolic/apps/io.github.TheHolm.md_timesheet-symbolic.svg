@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MD Timesheet symbolic icon: a page outline with table rows and a clock.
+     Fills only, so GTK can recolour it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="#222222">
+    <path fill-rule="evenodd" d="M3 1H9L13 5V8H11.5V6H8V2.5H3.5V13.5H7V15H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1Z"/>
+    <path d="M4.5 7H7V8H4.5ZM4.5 9.5H6.5V10.5H4.5Z"/>
+    <path fill-rule="evenodd" d="M11.5 9a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM11.5 10.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6ZM11 11H12V12.8L13 13.4L12.5 14.2L11 13.3Z"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MD Timesheet application icon: a page with a table and a clock badge. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- page edge, seen below the page -->
+  <path d="M30 16H84L104 36V114a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6Z" fill="#c0bfbc"/>
+  <!-- page -->
+  <path d="M30 12H84L104 32V110a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z" fill="#ffffff"/>
+  <!-- folded corner -->
+  <path d="M84 12V26a6 6 0 0 0 6 6H104Z" fill="#deddda"/>
+  <!-- heading line -->
+  <rect x="34" y="22" width="34" height="4" rx="2" fill="#c0bfbc"/>
+  <!-- table: header row, three rows, a column divider -->
+  <rect x="32" y="40" width="64" height="12" rx="3" fill="#3584e4"/>
+  <g fill="#deddda">
+    <rect x="32" y="56" width="64" height="8" rx="2"/>
+    <rect x="32" y="68" width="64" height="8" rx="2"/>
+    <rect x="32" y="80" width="30" height="8" rx="2"/>
+  </g>
+  <rect x="55" y="40" width="2" height="48" fill="#ffffff"/>
+  <!-- clock badge -->
+  <circle cx="92" cy="94" r="26" fill="#ffffff"/>
+  <circle cx="92" cy="94" r="22" fill="#3584e4"/>
+  <circle cx="92" cy="94" r="17" fill="#ffffff"/>
+  <g fill="none" stroke="#3584e4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 94V82"/>
+    <path d="M92 94L100 99"/>
+  </g>
+</svg>

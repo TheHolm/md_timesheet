@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.TheHolm.md_timesheet</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  <name>MD Timesheet</name>
+  <developer id="io.github.theholm">
+    <name>TheHolm</name>
+  </developer>
+  <summary>Keep your hours in a Markdown timesheet</summary>
+  <description>
+    <p>
+      MD Timesheet is a small window for keeping a timesheet in a plain
+      Markdown file. Type what you are working on, then press Start to begin
+      tracking, or Worked for to record the finished task.
+    </p>
+    <p>
+      The button shows the duration that will be recorded, rounded up to the
+      step you choose, and the program updates the file and exits. The last
+      entry can be amended afterwards.
+    </p>
+    <ul>
+      <li>One table per day, with start time, end time and duration columns</li>
+      <li>Columns and duration rounding are configurable</li>
+      <li>Aligned table columns, so the raw file reads well as text</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.TheHolm.md_timesheet.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The main window</caption>
+      <image type="source">https://raw.githubusercontent.com/TheHolm/md_timesheet/master/screenshots/main-window.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Amending the last entry</caption>
+      <image type="source">https://raw.githubusercontent.com/TheHolm/md_timesheet/master/screenshots/amend.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The settings window</caption>
+      <image type="source">https://raw.githubusercontent.com/TheHolm/md_timesheet/master/screenshots/settings.png</image>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://github.com/TheHolm/md_timesheet</url>
+  <url type="bugtracker">https://github.com/TheHolm/md_timesheet/issues</url>
+  <categories>
+    <category>Office</category>
+    <category>ProjectManagement</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>md_timesheet</binary>
+  </provides>
+  <releases>
+    <release version="0.6.0" date="2026-12-31">
+      <description>
+        <p>Adds a menu entry, application icons and AppStream metadata.</p>
+      </description>
+    </release>
+  </releases>
+</component>

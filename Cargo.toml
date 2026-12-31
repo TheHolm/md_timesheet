@@ -1,6 +1,6 @@
 [package]
 name = "md_timesheet"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 description = "Keep your hours in a Markdown timesheet with a GTK4/libadwaita app"
 license = "AGPL-3.0-or-later"
@@ -19,3 +19,18 @@ tempfile = "3"
 maintainer = "TheHolm <theholm@github.com>"
 section = "utils"
 priority = "optional"
+# Everything the .deb installs. The binary path is remapped by cargo-deb to
+# the real target directory (CI sets CARGO_TARGET_DIR). The .desktop file and
+# icons are what give the app a menu entry and make desktops match the window
+# to its icon by the application ID; the AppStream metadata is what software
+# centres (GNOME Software) show. tests/desktop.rs checks that every file
+# under data/ is listed here.
+assets = [
+    ["target/release/md_timesheet", "usr/bin/", "755"],
+    ["README.md", "usr/share/doc/md-timesheet/", "644"],
+    ["LICENSE", "usr/share/doc/md-timesheet/", "644"],
+    ["data/io.github.TheHolm.md_timesheet.desktop", "usr/share/applications/", "644"],
+    ["data/io.github.TheHolm.md_timesheet.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["data/icons/hicolor/scalable/apps/io.github.TheHolm.md_timesheet.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["data/icons/hicolor/symbolic/apps/io.github.TheHolm.md_timesheet-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+]

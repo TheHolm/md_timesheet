@@ -4,6 +4,18 @@
 
 This is a simple GTK4 program for creating timesheets formatted in Markdown. At present, only file storage is supported, and the timesheet file is configured via a config file (see [Configuration](#configuration)). Support for Joplin is in the pipeline.
 
+# Screenshots
+
+![The main window](screenshots/main-window.png)
+
+![Amending the last entry](screenshots/amend.png)
+
+![The settings window](screenshots/settings.png)
+
+The packages install a menu entry, an icon and AppStream metadata (so the app
+shows up in GNOME Software and similar). The screenshots are made by
+`scripts/take-screenshots.sh`.
+
 # Configuration
 
 The program reads its settings from a small `key = value` config file. It looks
