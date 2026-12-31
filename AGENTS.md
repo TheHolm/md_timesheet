@@ -107,13 +107,30 @@ manifest records `gtk4` and `libadwaita` as dependencies, which only
     wider than its data is left unpadded
   - `config.rs` - config parsing/serialisation, column handling and the config
     file search order
+  - `desktop.rs` - the desktop integration in `data/`: the `.desktop` file,
+    both icons and the AppStream metainfo (file names, `Icon=`/ID agreement,
+    the newest `<release>` equals the `Cargo.toml` version), that the
+    screenshots in `screenshots/` are the ones the metainfo (absolute
+    raw-GitHub URLs) and README (relative paths) show, that the `.deb` assets
+    and the FreeBSD staging cover every `data/` file, and the packaged-file
+    checks in `release.yaml`; `desktop-file-validate` and `appstreamcli` run
+    when installed
   - `ci_scripts.rs` - the advisory check: `scripts/advisory-issue.py`'s
     cargo-deny report handling (against `fixtures/cargo-deny-advisories.json`,
     a real trimmed report; needs `python3`, skipped without it), and checks of
     `.github/workflows/advisories.yml`, `deny.toml` and the `test` step of
     `.woodpecker/release.yaml`
-- `Cargo.toml` - package metadata, dependencies and the `tempfile`
-  dev-dependency
+- `Cargo.toml` - package metadata, dependencies, the `tempfile`
+  dev-dependency and the `.deb` `assets` list
+- `data/` - desktop integration, named after `APP_ID` (in `lib.rs`): the
+  `.desktop` file, the AppStream metainfo (needs a `<release>` entry for every
+  version, newest first), and the scalable and symbolic icons. Installed by
+  both packages; adding a file here means adding it to the `.deb` assets and
+  the FreeBSD staging steps (`tests/desktop.rs` checks both)
+- `screenshots/` - PNGs shown in `README.md` (relative paths) and the metainfo
+  (absolute raw URLs on the GitHub mirror, so they only resolve once pushed);
+  regenerate them with `scripts/take-screenshots.sh` (needs `xvfb`, `openbox`,
+  `xdotool`, `imagemagick`, a font; uses made-up data in a temp dir)
 - `docker/Dockerfile` - build environment
 - `deny.toml` - cargo-deny policy: advisories (yanked, unmaintained=all and
   unsound=all included), licences (allow-list incl. AGPL), crates.io only,
@@ -127,12 +144,14 @@ manifest records `gtk4` and `libadwaita` as dependencies, which only
   cargo-deny version as `release.yaml` (`tests/ci_scripts.rs` checks that);
   change them together. Ported from TheHolm/md_viewer
 - `.woodpecker/release.yaml` - the Woodpecker CI workflow: on `v*` tags a
-  `test` step (`cargo fmt --check`, `cargo deny check`, `cargo test --locked`)
+  `test` step (`cargo fmt --check`, `cargo deny check`, `cargo test --locked`;
+  `desktop-file-utils` and `appstream` installed so the validators run)
   gates it, then it
   builds a Debian trixie `.deb`, an Ubuntu 26.04 `.deb` and a best-effort
   FreeBSD `.pkg`, then publishes them to the GitHub mirror's Releases (needs a
   `github_token` secret in Woodpecker; the FreeBSD step is `failure: ignore`)
-- `scripts/` - CI helpers: `advisory-issue.py` (turns a cargo-deny JSON report
+- `scripts/` - `take-screenshots.sh` (see `screenshots/`) and CI helpers:
+  `advisory-issue.py` (turns a cargo-deny JSON report
   into one GitHub issue), `build-freebsd-pkg.py` (writes a `.pkg` from a
   staged install tree), `fetch-freebsd-gtk.py` (downloads the GTK4/libadwaita
   FreeBSD cross sysroot from `pkg.freebsd.org`) and `extract-release-notes.sh`

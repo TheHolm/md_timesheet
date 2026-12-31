@@ -34,7 +34,7 @@ steps:
     image: rust:1.98-trixie
     depends_on: []
     commands:
-      - apt-get update && apt-get install -y --no-install-recommends pkg-config libgtk-4-dev libadwaita-1-dev python3
+      - apt-get update && apt-get install -y --no-install-recommends pkg-config libgtk-4-dev libadwaita-1-dev python3 desktop-file-utils appstream
       - rustup component add rustfmt
       - cargo fmt --check
       - cargo install cargo-deny --version 0.22.2 --locked
@@ -89,18 +89,35 @@ steps:
       - >-
         mkdir -p dist stage-root/usr/local/bin
         stage-root/usr/local/share/doc/md_timesheet
+        stage-root/usr/local/share/applications
+        stage-root/usr/local/share/metainfo
+        stage-root/usr/local/share/icons/hicolor/scalable/apps
+        stage-root/usr/local/share/icons/hicolor/symbolic/apps
       - cp target/freebsd/x86_64-unknown-freebsd/release/md_timesheet stage-root/usr/local/bin/md_timesheet
       - chmod 555 stage-root/usr/local/bin/md_timesheet
       - cp README.md LICENSE stage-root/usr/local/share/doc/md_timesheet/
       - chmod 644 stage-root/usr/local/share/doc/md_timesheet/README.md stage-root/usr/local/share/doc/md_timesheet/LICENSE
+      # The .desktop file, AppStream metadata and icons (the same files the
+      # .deb installs; see [package.metadata.deb] assets in Cargo.toml).
+      # tests/desktop.rs checks that every file under data/ is staged here.
+      - cp data/io.github.TheHolm.md_timesheet.desktop stage-root/usr/local/share/applications/
+      - cp data/io.github.TheHolm.md_timesheet.metainfo.xml stage-root/usr/local/share/metainfo/
+      - cp data/icons/hicolor/scalable/apps/io.github.TheHolm.md_timesheet.svg stage-root/usr/local/share/icons/hicolor/scalable/apps/
+      - cp data/icons/hicolor/symbolic/apps/io.github.TheHolm.md_timesheet-symbolic.svg stage-root/usr/local/share/icons/hicolor/symbolic/apps/
+      - find stage-root/usr/local/share -type f -exec chmod 644 {} +
       - >-
         python3 scripts/build-freebsd-pkg.py
         --version "${CI_COMMIT_TAG#v}"
         --stage-root stage-root
         --deps-file /opt/freebsd-deps.json
         --output "dist/md_timesheet-${CI_COMMIT_TAG#v}-freebsd-amd64.pkg"
-      # Fail if the binary did not make it into the built .pkg.
-      - zstd -dc dist/md_timesheet-*.pkg | tar -tf - | grep -qF 'usr/local/bin/md_timesheet'
+      # Fail if the binary, .desktop file, metadata or icons did not make it
+      # into the built .pkg.
+      - zstd -dc dist/md_timesheet-*.pkg | tar -tf - > /tmp/pkg-contents.txt
+      - grep -qF 'usr/local/bin/md_timesheet' /tmp/pkg-contents.txt
+      - grep -qF 'usr/local/share/applications/io.github.TheHolm.md_timesheet.desktop' /tmp/pkg-contents.txt
+      - grep -qF 'usr/local/share/metainfo/io.github.TheHolm.md_timesheet.metainfo.xml' /tmp/pkg-contents.txt
+      - grep -qF 'usr/local/share/icons/hicolor/scalable/apps/io.github.TheHolm.md_timesheet.svg' /tmp/pkg-contents.txt
 
   - name: deb-ubuntu2604
     image: ubuntu:26.04
@@ -119,7 +136,12 @@ steps:
       - cargo deb --deb-revision "1~ubuntu2604"
       - cp target/deb-ubuntu2604/debian/*.deb dist/
       # Fail the release if the binary did not make it into the .deb.
-      - dpkg-deb -c target/deb-ubuntu2604/debian/*.deb | grep -qF 'usr/bin/md_timesheet'
+      # Fail the release if the binary, .desktop file, metadata or icon is missing.
+      - dpkg-deb -c target/deb-ubuntu2604/debian/*.deb > /tmp/deb-contents.txt
+      - grep -qF 'usr/bin/md_timesheet' /tmp/deb-contents.txt
+      - grep -qF 'usr/share/applications/io.github.TheHolm.md_timesheet.desktop' /tmp/deb-contents.txt
+      - grep -qF 'usr/share/metainfo/io.github.TheHolm.md_timesheet.metainfo.xml' /tmp/deb-contents.txt
+      - grep -qF 'usr/share/icons/hicolor/scalable/apps/io.github.TheHolm.md_timesheet.svg' /tmp/deb-contents.txt
 
   - name: deb-trixie
     image: rust:1.98-trixie
@@ -132,7 +154,12 @@ steps:
       - mkdir -p dist
       - cargo deb --deb-revision "1~trixie"
       - cp target/deb-trixie/debian/*.deb dist/
-      - dpkg-deb -c target/deb-trixie/debian/*.deb | grep -qF 'usr/bin/md_timesheet'
+      # Fail the release if the binary, .desktop file, metadata or icon is missing.
+      - dpkg-deb -c target/deb-trixie/debian/*.deb > /tmp/deb-contents.txt
+      - grep -qF 'usr/bin/md_timesheet' /tmp/deb-contents.txt
+      - grep -qF 'usr/share/applications/io.github.TheHolm.md_timesheet.desktop' /tmp/deb-contents.txt
+      - grep -qF 'usr/share/metainfo/io.github.TheHolm.md_timesheet.metainfo.xml' /tmp/deb-contents.txt
+      - grep -qF 'usr/share/icons/hicolor/scalable/apps/io.github.TheHolm.md_timesheet.svg' /tmp/deb-contents.txt
 
   - name: publish-github-release
     image: rust:1.98-trixie

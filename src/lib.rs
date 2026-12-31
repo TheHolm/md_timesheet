@@ -12,6 +12,12 @@ use std::path::{Path, PathBuf};
 
 use jiff::civil::{DateTime, Time};
 
+/// The application ID used for D-Bus registration and desktop integration. The
+/// `.desktop` file, the icons and the AppStream metadata in `data/` are named
+/// after it (`tests/desktop.rs` checks that), which is how desktops match the
+/// window to its menu entry and icon.
+pub const APP_ID: &str = "io.github.TheHolm.md_timesheet";
+
 /// The timestamp format written on the final line of the document and used
 /// to parse when the previous action happened.
 const TIMESTAMP_FORMAT: &str = "%d/%m/%Y %H:%M";

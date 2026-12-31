@@ -6,6 +6,45 @@ changes** summary (what also appears in the GitHub Release body) and a
 added at the top. `scripts/extract-release-notes.sh` prints just one release's
 section for the GitHub Release body.
 
+## v0.6.0 — Menu entry, icon and AppStream metadata
+
+### User-facing changes
+
+- MD Timesheet now has a menu entry and an application icon: the `.deb`
+  packages (Debian, Ubuntu) and the FreeBSD package install a `.desktop`
+  file and icons, so the app appears in the application grid, can be found by
+  searching (`timesheet`, `hours`, ...), and shows its own icon instead of a
+  generic one.
+- AppStream metadata is installed too, so software centres such as GNOME
+  Software show a proper entry (description, licence, links, screenshots) for
+  the installed app.
+- `README.md` has screenshots of the main window, the amend mode and the
+  settings window.
+
+### Details
+
+- `data/` (new): `io.github.TheHolm.md_timesheet.desktop` (`Exec=md_timesheet`,
+  category Office), the full-colour and symbolic icons (a page with a table
+  and a clock) under `icons/hicolor/`, and
+  `io.github.TheHolm.md_timesheet.metainfo.xml` (description, `<launchable>`,
+  `<releases>`, three screenshots as raw-GitHub URLs).
+- `src/lib.rs`, `src/main.rs`: `APP_ID` moved to the library so the tests can
+  check the data files against it; the application sets the default window icon
+  name to it on startup.
+- `Cargo.toml`: explicit `[package.metadata.deb] assets` for the binary, the
+  README, the LICENSE (now also in the `.deb` docs) and everything under
+  `data/`; the generated `copyright` file and dependencies are unchanged.
+- `.woodpecker/release.yaml`: the FreeBSD step stages the `data/` files under
+  `/usr/local/share`; all three package steps fail when the `.desktop` file,
+  metainfo or icon is missing from the built package; the `test` step
+  installs `desktop-file-utils` and `appstream`.
+- `tests/desktop.rs` (new): checks the files, the AppStream release entry
+  against the package version, the screenshots (README relative, metainfo
+  absolute, same set, PNG, small), the packaging lists and the release
+  pipeline checks; the validators run when installed.
+- `scripts/take-screenshots.sh` (new): regenerates `screenshots/` on a
+  virtual display with sample data in a temporary directory.
+
 ## v0.5.1 — Replace the unmaintained chrono crate and refresh dependencies
 
 ### User-facing changes
