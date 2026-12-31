@@ -104,14 +104,33 @@ on a real FreeBSD system).
     wider than its data is left unpadded
   - `config.rs` - config parsing/serialisation, column handling and the config
     file search order
+  - `ci_scripts.rs` - the advisory check: `scripts/advisory-issue.py`'s
+    cargo-deny report handling (against `fixtures/cargo-deny-advisories.json`,
+    a real trimmed report; needs `python3`, skipped without it), and checks of
+    `.github/workflows/advisories.yml`, `deny.toml` and the `test` step of
+    `.woodpecker/release.yaml`
 - `Cargo.toml` - package metadata, dependencies and the `tempfile`
   dev-dependency
 - `docker/Dockerfile` - build environment
-- `.woodpecker/release.yaml` - the Woodpecker CI workflow: on `v*` tags it
+- `deny.toml` - cargo-deny policy: advisories (yanked, unmaintained=all and
+  unsound=all included), licences (allow-list incl. AGPL), crates.io only,
+  no wildcard dependencies; networking crates are allowed (`reqwest`)
+- `.github/workflows/advisories.yml` - weekly (Mondays), manual and
+  `Cargo.lock`/`deny.toml`-push `cargo deny check advisories`, run only on the
+  GitHub mirror, which keeps one `cargo-deny`-labelled issue in step with the
+  findings through `scripts/advisory-issue.py`. Uses no actions (`uses:`), only
+  `GITHUB_TOKEN` with `contents: read` and `issues: write`, and must never push
+  to the mirror (the Gitea push mirror would overwrite it). Same image and
+  cargo-deny version as `release.yaml` (`tests/ci_scripts.rs` checks that);
+  change them together. Ported from TheHolm/md_viewer
+- `.woodpecker/release.yaml` - the Woodpecker CI workflow: on `v*` tags a
+  `test` step (`cargo fmt --check`, `cargo deny check`, `cargo test --locked`)
+  gates it, then it
   builds a Debian trixie `.deb`, an Ubuntu 26.04 `.deb` and a best-effort
   FreeBSD `.pkg`, then publishes them to the GitHub mirror's Releases (needs a
   `github_token` secret in Woodpecker; the FreeBSD step is `failure: ignore`)
-- `scripts/` - CI helpers: `build-freebsd-pkg.py` (writes a `.pkg` from a
+- `scripts/` - CI helpers: `advisory-issue.py` (turns a cargo-deny JSON report
+  into one GitHub issue), `build-freebsd-pkg.py` (writes a `.pkg` from a
   staged install tree), `fetch-freebsd-gtk.py` (downloads the GTK4/libadwaita
   FreeBSD cross sysroot from `pkg.freebsd.org`) and `extract-release-notes.sh`
   (renders one release's section as a GitHub Release body)
@@ -155,6 +174,9 @@ Work in progress. Current known issues:
 - Build/check: `cargo build`
 - Run: `cargo run` (requires a GTK4/libadwaita desktop session)
 - Test: `cargo test`
+- Dependency audit: `cargo deny check` (requires the `cargo-deny` subcommand;
+  `cargo install cargo-deny --locked`). Run it, and `cargo update -p <crate>`
+  for anything it flags, when changing dependencies
 - Coverage: `cargo llvm-cov --tests` (requires the `llvm-tools` component and
   the `cargo-llvm-cov` subcommand)
 - Debian package: `cargo deb` (requires the `cargo-deb` subcommand)

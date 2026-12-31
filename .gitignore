@@ -3,3 +3,4 @@ target
 timesheet.markdown
 md_timesheet.config
 execute.sh
+__pycache__/

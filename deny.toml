@@ -1,0 +1,42 @@
+# cargo-deny configuration (https://embarkstudios.github.io/cargo-deny/),
+# checked by the release pipeline (`cargo deny check`) before any package is
+# built, and by the weekly advisories workflow (`cargo deny check advisories`
+# in .github/workflows/advisories.yml). It fails on a dependency with a
+# security advisory, an unmaintained or unsound crate, a yanked crate, a
+# licence that cannot be combined with the AGPL, or a crate from outside
+# crates.io. Networking crates are allowed (reqwest is reserved for the
+# planned Joplin support).
+
+[graph]
+targets = ["x86_64-unknown-linux-gnu", "x86_64-unknown-freebsd"]
+
+[advisories]
+version = 2
+yanked = "deny"
+# Stricter than the cargo-deny default (which only looks at direct
+# dependencies): unmaintained and unsound crates anywhere in the tree fail.
+unmaintained = "all"
+unsound = "all"
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "AGPL-3.0-or-later",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSL-1.0",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
